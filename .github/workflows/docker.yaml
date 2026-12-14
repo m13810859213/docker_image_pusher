@@ -20,47 +20,14 @@ jobs:
     steps:
     - name: Before initial cleanup
       run: |
-        echo "=== Before initial cleanup ==="
-        df -hT
-        df -i
-    - name: Run initial disk cleanup
-      run: |
-        set -e
-        # 清理 apt 缓存
-        sudo apt clean
-        sudo apt autoremove -y || true
-        # 清理 docker 未使用镜像、容器、卷
-        docker system prune -af || true
-        # 清理临时目录
-        sudo rm -rf /tmp/* /var/tmp/* || true
-        # 清理 github runner 缓存相关
-        sudo rm -rf ~/.cache/* || true
-
-    - name: Before maximizing build space
-      run: |
-        echo "=== After initial cleanup, before maximize-build-space ==="
-        df -hT
-        df -i
-
-    # 增加可用磁盘空间
-    - name: Maximize build space
-      uses: easimon/maximize-build-space@master
-      with:
-
-        root-reserve-mb: 4096
-        swap-size-mb: 128
-        remove-dotnet: 'true'
-        remove-haskell: 'true'
-        # 如果空间还是不够用，可以把以下开启，清理出更多空间
-        # remove-android: 'true'
-        # remove-codeql: 'true'
-        # build-mount-path: '/var/lib/docker/'
-
-    - name: After maximize-build-space
-      run: |
-          echo "=== After maximize-build-space ==="
+        sudo rm -rf /usr/share/dotnet /usr/local/lib/android /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
+          sudo apt autoremove -y
+          sudo apt clean
+          docker system prune -af --volumes || true
           df -h
           df -i
+          echo "containerd partition:"
+          df -h /var/lib/containerd
     - name: Checkout Code
       uses: actions/checkout@v4
 
@@ -161,6 +128,7 @@ jobs:
             echo "=============================================================================="
             docker rmi $image
             docker rmi $new_image
+            docker system prune -af || true
             docker buildx prune -af --builder default || true
             echo "磁盘空间清理完毕"
             echo "=============================================================================="
