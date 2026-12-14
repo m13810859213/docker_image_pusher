@@ -18,12 +18,29 @@ jobs:
     name: Pull
     runs-on: ubuntu-latest
     steps:
-    - name: Before freeing up disk space
+    - name: Before initial cleanup
       run: |
-        echo "Before freeing up disk space"
-        echo "=============================================================================="
+        echo "=== Before initial cleanup ==="
         df -hT
-        echo "=============================================================================="
+        df -i
+    - name: Run initial disk cleanup
+      run: |
+        set -e
+        # 清理 apt 缓存
+        sudo apt clean
+        sudo apt autoremove -y || true
+        # 清理 docker 未使用镜像、容器、卷
+        docker system prune -af || true
+        # 清理临时目录
+        sudo rm -rf /tmp/* /var/tmp/* || true
+        # 清理 github runner 缓存相关
+        sudo rm -rf ~/.cache/* || true
+
+    - name: Before maximizing build space
+      run: |
+        echo "=== After initial cleanup, before maximize-build-space ==="
+        df -hT
+        df -i
 
     # 增加可用磁盘空间
     - name: Maximize build space
