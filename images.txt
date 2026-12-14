@@ -1,1 +1,1 @@
-ghcr.io/debpalash/voicestudio:stable
+somarkai/oxr:1.0-offline
