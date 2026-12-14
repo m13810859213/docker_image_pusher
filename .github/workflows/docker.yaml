@@ -56,16 +56,11 @@ jobs:
         # remove-codeql: 'true'
         # build-mount-path: '/var/lib/docker/'
 
-    - name: Restart docker
-      run: sudo service docker restart
-
-    - name: Free up disk space complete
+    - name: After maximize-build-space
       run: |
-        echo "Free up disk space complete"
-        echo "=============================================================================="
-        df -hT
-        echo "=============================================================================="
-
+          echo "=== After maximize-build-space ==="
+          df -h
+          df -i
     - name: Checkout Code
       uses: actions/checkout@v4
 
@@ -166,6 +161,7 @@ jobs:
             echo "=============================================================================="
             docker rmi $image
             docker rmi $new_image
+            docker buildx prune -af --builder default || true
             echo "磁盘空间清理完毕"
             echo "=============================================================================="
             df -hT
